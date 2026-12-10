@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8">
-<title>ContraOTempo · Agenda de Shows</title>
-<meta name="description" content="Agenda de shows da banda de rock ContraOTempo.">
+<title>ContraOTempo · Agenda da Banda</title>
+<meta name="description" content="Agenda de ensaios, gravações e compromissos da banda de rock ContraOTempo.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Rye&amp;family=Special+Elite&amp;display=swap">
 <style>
@@ -32,7 +32,10 @@ h2{font-family:'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing
 .day.empty{border:0;cursor:default;pointer-events:none}
 .day.today{outline:2px dashed var(--teal);outline-offset:-5px}
 .day.has{background:var(--accent);color:var(--on-accent);font-weight:700}
-.day.has::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--gold)}
+.day.has::after{content:"";position:absolute;left:50%;bottom:6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--dot,var(--gold))}
+.day.sel::after{background:#1c1230}
+.legend span{display:inline-flex;align-items:center;gap:6px;margin-right:12px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .day.sel{background:var(--gold);color:#1c1230;font-weight:700}
 .legend{font-size:.8rem;margin-top:10px;opacity:.8}
 .det .date{font-family:'Anton',Impact,sans-serif;color:var(--accent);font-size:1.1rem;letter-spacing:1px;text-transform:uppercase}
@@ -55,7 +58,7 @@ h2{font-family:'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing
 .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form label{display:grid;gap:4px;font-family:'Anton',Impact,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--teal)}
 .form .w{grid-column:1/-1}
-.form input,.form textarea{font:1rem 'Special Elite','Courier New',monospace;color:var(--ink);background:var(--bg);border:2px solid var(--ink);padding:8px;width:100%}
+.form input,.form textarea,.form select{font:1rem 'Special Elite','Courier New',monospace;color:var(--ink);background:var(--bg);border:2px solid var(--ink);padding:8px;width:100%}
 .btns,.adm{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .link{background:none;border:0;color:var(--teal);font:inherit;letter-spacing:2px;text-transform:uppercase;cursor:pointer;margin-top:10px;text-decoration:underline}
 footer{text-align:center;padding:20px;border-top:3px solid var(--accent);font-family:'Anton',Impact,sans-serif;letter-spacing:3px;text-transform:uppercase;font-size:.9rem}
@@ -64,7 +67,7 @@ footer{text-align:center;padding:20px;border-top:3px solid var(--accent);font-fa
 <body>
 <header>
   <h1 class="logo">ContraOTempo</h1>
-  <div class="tag">Rock · Agenda de Shows</div>
+  <div class="tag">Rock · Agenda da Banda</div>
 </header>
 <main>
   <section class="card" aria-label="Calendário">
@@ -74,27 +77,26 @@ footer{text-align:center;padding:20px;border-top:3px solid var(--accent);font-fa
       <button id="next" aria-label="Próximo mês">▶</button>
     </div>
     <div class="grid" id="grid"></div>
-    <div class="legend">Dias em roxo têm show · toque no dia para ver os detalhes</div>
+    <div class="legend" id="legend"></div>
   </section>
   <section class="card det" aria-live="polite">
     <h2>Detalhes do dia</h2>
     <div id="detail"></div>
   </section>
   <section class="card upnext">
-    <h2>Próximos shows</h2>
+    <h2>Próximos eventos</h2>
     <div class="list" id="upnext"></div>
   </section>
   <section class="card admin" id="admin">
     <h2 id="formTitle">Novo evento</h2>
     <div class="form">
       <label>Data<input type="date" id="f-date"></label>
-      <label>Horário<input id="f-time" placeholder="21h00"></label>
-      <label class="w">Título<input id="f-title"></label>
-      <label>Tipo<input id="f-type" placeholder="Show"></label>
-      <label>Cidade<input id="f-city"></label>
-      <label class="w">Local<input id="f-place"></label>
-      <label class="w">Ingresso<input id="f-price" placeholder="R$ 30"></label>
-      <label class="w">Descrição<textarea id="f-desc" rows="3"></textarea></label>
+      <label>Horário<input id="f-time" placeholder="19h00"></label>
+      <label class="w">Título<input id="f-title" placeholder="Ex.: Ensaio geral"></label>
+      <label>Tipo<select id="f-type"></select></label>
+      <label>Local<input id="f-place" placeholder="Estúdio, casa de alguém..."></label>
+      <label class="w">Quem participa<input id="f-who" placeholder="Opcional: toda a banda, só baixo e bateria..."></label>
+      <label class="w">Observações<textarea id="f-desc" rows="3" placeholder="Repertório, o que levar, pauta da reunião..."></textarea></label>
     </div>
     <div class="btns"><button id="saveBtn">Salvar evento</button><button id="cancel" hidden>Cancelar edição</button></div>
     <p id="msg" class="none"></p>
@@ -124,23 +126,24 @@ function renderCal(){
   const first=new Date(y,m,1).getDay(),total=new Date(y,m+1,0).getDate();
   for(let i=0;i<first;i++)g.insertAdjacentHTML("beforeend",'<div class="day empty"></div>');
   for(let d=1;d<=total;d++){
-    const k=key(y,m,d),has=byDate(k).length>0;
+    const k=key(y,m,d),evs=byDate(k),has=evs.length>0,dot=has?(TYPES[evs[0].type]||TYPES.Outro):"";
     const cls=["day",has?"has":"",k===todayKey?"today":"",k===sel?"sel":""].join(" ");
-    g.insertAdjacentHTML("beforeend",`<button class="${cls}" data-k="${k}" aria-label="${d} de ${MESES[m]}${has?', tem show':''}">${d}</button>`);
+    g.insertAdjacentHTML("beforeend",`<button class="${cls}" data-k="${k}" style="--dot:${dot}" aria-label="${d} de ${MESES[m]}${has?', tem evento':''}">${d}</button>`);
   }
 }
 function renderDetail(){
   const evs=byDate(sel);
   let h=`<div class="date">${longDate(sel)}</div>`;
-  h+=evs.length?evs.map(e=>`<article class="ev"><span class="badge">${esc(e.type)}</span><h3>${esc(e.title)}</h3>
-    <dl><dt>Hora</dt><dd>${esc(e.time)}</dd><dt>Local</dt><dd>${esc(e.place)}</dd><dt>Cidade</dt><dd>${esc(e.city)}</dd><dt>Ingresso</dt><dd>${esc(e.price)}</dd></dl>
-    <p>${esc(e.desc)}</p>${adminBtns(e)}</article>`).join(""):`<p class="none">Nenhum show marcado para este dia. Escolha um dia em roxo no calendário.</p>`;
+  const row=(l,v)=>v?`<dt>${l}</dt><dd>${esc(v)}</dd>`:"";
+  h+=evs.length?evs.map(e=>{const c=TYPES[e.type]||TYPES.Outro;return `<article class="ev"><span class="badge" style="background:${c};color:#1c1230">${esc(e.type||"Evento")}</span><h3>${esc(e.title)}</h3>
+    <dl>${row("Hora",e.time)}${row("Local",e.place)}${row("Quem",e.who)}</dl>
+    ${e.desc?`<p>${esc(e.desc)}</p>`:""}${adminBtns(e)}</article>`}).join(""):`<p class="none">Nada marcado para este dia. Escolha um dia com ponto colorido no calendário.</p>`;
   document.getElementById("detail").innerHTML=h;
 }
 function renderUp(){
   const up=EVENTS.filter(e=>e.date>=todayKey).sort((a,b)=>a.date.localeCompare(b.date)||String(a.time).localeCompare(String(b.time)));
   document.getElementById("upnext").innerHTML=up.length?up.map(e=>{const d=parse(e.date);
-    return `<button class="item" data-k="${esc(e.date)}"><span class="d"><b>${d.getDate()}</b>${MESES[d.getMonth()].slice(0,3).toUpperCase()}</span><span><strong>${esc(e.title)}</strong><br>${esc(e.time)} · ${esc(e.place)}, ${esc(e.city)}</span></button>`}).join(""):`<p class="none">Sem shows futuros por enquanto. Fique ligado!</p>`;
+    return `<button class="item" data-k="${esc(e.date)}"><span class="d"><b>${d.getDate()}</b>${MESES[d.getMonth()].slice(0,3).toUpperCase()}</span><span><strong>${esc(e.title)}</strong><br>${esc(e.type)}${e.time?" · "+esc(e.time):""}${e.place?" · "+esc(e.place):""}</span></button>`}).join(""):`<p class="none">Nenhum evento marcado por enquanto.</p>`;
 }
 function pick(k){const d=parse(k);sel=k;y=d.getFullYear();m=d.getMonth();renderAll()}
 function renderAll(){renderCal();renderDetail();renderUp()}
@@ -153,7 +156,8 @@ const CFG=window.COT_CONFIG||{};
 const DBOK=!!(CFG.projectId&&CFG.apiKey); // só liga o cadastro se o config.js estiver preenchido
 const FB=`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/eventos`;
 const KEY="key="+encodeURIComponent(CFG.apiKey||"");
-const FIELDS=["date","title","type","time","place","city","price","desc"];
+const FIELDS=["date","title","type","time","place","who","desc"];
+const TYPES={"Ensaio":"#f0b429","Gravação":"#ff7b7b","Reunião":"#4fd1c5","Show":"#ffffff","Outro":"#c4b5d9"}; // cor de cada tipo de evento
 const $=id=>document.getElementById(id),F=id=>$("f-"+id);
 const say=t=>{$("msg").textContent=t};
 let editing=null;
@@ -172,7 +176,8 @@ async function fbCall(method,id,body){
 }
 const errText=err=>err&&err.st===403?"O banco recusou. Confira as regras do Firestore (passo 3 do README).":err&&(err.st===400||err.st===404)?"Projeto ou chave inválidos. Confira o config.js.":"Não foi possível salvar. Confira a internet e tente de novo.";
 const adminBtns=e=>DBOK?`<div class="adm"><button data-edit="${EVENTS.indexOf(e)}">✏️ Editar</button><button data-del="${EVENTS.indexOf(e)}">🗑️ Excluir</button></div>`:"";
-function fillForm(e){FIELDS.forEach(k=>F(k).value=e?(e[k]||""):(k==="date"?sel:k==="type"?"Show":""));$("formTitle").textContent=e?"Editar evento":"Novo evento";$("cancel").hidden=!e;say("")}
+function fillTypes(cur){const names=Object.keys(TYPES);if(cur&&!names.includes(cur))names.push(cur);F("type").innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join("");F("type").value=cur||"Ensaio"}
+function fillForm(e){fillTypes(e&&e.type);FIELDS.filter(k=>k!=="type").forEach(k=>F(k).value=e?(e[k]||""):(k==="date"?sel:""));$("formTitle").textContent=e?"Editar evento":"Novo evento";$("cancel").hidden=!e;say("")}
 async function run(fn,okmsg){
   if(!DBOK){say("O cadastro ainda não foi ligado: falta preencher o arquivo config.js (veja o README).");return}
   say("Salvando…");
@@ -195,6 +200,7 @@ $("detail").addEventListener("click",ev=>{
   }
 });
 async function init(){
+  $("legend").innerHTML=Object.entries(TYPES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+"<br>Toque num dia para ver os detalhes";
   fillForm(null);
   try{
     if(DBOK)EVENTS=await fbList(); // lê os eventos do banco de dados
