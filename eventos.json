@@ -1,0 +1,52 @@
+[
+  {
+    "date": "2026-12-26",
+    "title": "Festival Garagem Aberta",
+    "type": "Festival",
+    "time": "16h30",
+    "place": "Praça Central",
+    "city": "Sua Cidade",
+    "price": "Entrada gratuita",
+    "desc": "Participação de 45 minutos no palco principal. Leve cadeira e boa vontade para cantar junto!"
+  },
+  {
+    "date": "2027-01-09",
+    "title": "Ensaio Aberto",
+    "type": "Ensaio aberto",
+    "time": "19h00",
+    "place": "Estúdio ContraOTempo",
+    "city": "Sua Cidade",
+    "price": "Traga 1 kg de alimento",
+    "desc": "Venha ver como a banda ensaia, pedir música e trocar ideia com a galera."
+  },
+  {
+    "date": "2027-01-09",
+    "title": "After Show",
+    "type": "Show",
+    "time": "22h30",
+    "place": "Rock Club",
+    "city": "Sua Cidade",
+    "price": "R$ 20",
+    "desc": "Mesmo dia, segundo show: set curto e pesado para fechar a noite."
+  },
+  {
+    "date": "2027-01-23",
+    "title": "Turnê Estrada Afora · Data 1",
+    "type": "Show",
+    "time": "20h00",
+    "place": "Teatro Municipal",
+    "city": "Cidade Vizinha",
+    "price": "R$ 40 (antecipado)",
+    "desc": "Primeira data da turnê, com repertório completo e luzes de arrepiar."
+  },
+  {
+    "date": "2026-12-12",
+    "title": "Ensaio Bloco B",
+    "type": "Ensaio",
+    "time": "16:00",
+    "place": "Não definido",
+    "city": "Morrinhos",
+    "price": "000",
+    "desc": ""
+  }
+]

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<title>ContraOTempo · Agenda de Shows</title>
+<meta name="description" content="Agenda de shows da banda de rock ContraOTempo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Rye&amp;family=Special+Elite&amp;display=swap">
+<style>
+:root{--bg:#ece6f4;--ink:#1c1230;--paper:#f8f4fd;--accent:#6a2fc4;--gold:#d4a64a;--teal:#6a2fc4;--on-accent:#ffffff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#120b1f;--ink:#ece3fa;--paper:#1c1230;--accent:#9b6dff;--gold:#e0b04a;--teal:#b79cff;--on-accent:#120b1f}}
+:root[data-theme="dark"]{--bg:#120b1f;--ink:#ece3fa;--paper:#1c1230;--accent:#9b6dff;--gold:#e0b04a;--teal:#b79cff;--on-accent:#120b1f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Special Elite','Courier New',monospace;line-height:1.5}
+header{text-align:center;padding:40px 16px 30px;border-bottom:3px solid var(--accent);background:linear-gradient(180deg,#2a1450,#120b1f);position:relative}
+header>*{position:relative;z-index:1}
+.logo{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:clamp(2.4rem,10vw,5rem);margin:0;color:#f3ecff;text-transform:uppercase;letter-spacing:4px;text-shadow:3px 3px 0 #6a2fc4}
+.tag{font-family:'Anton',Impact,sans-serif;letter-spacing:6px;text-transform:uppercase;font-size:.9rem;color:#e0b04a;display:inline-block;margin-top:12px}
+main{max-width:1000px;margin:0 auto;padding:24px 14px 48px;display:grid;gap:24px;grid-template-columns:1fr}
+@media(min-width:860px){main{grid-template-columns:1.2fr 1fr}.upnext{grid-column:1/-1}}
+.card{background:var(--paper);border:1px solid var(--accent);box-shadow:0 4px 18px rgba(80,30,160,.18);padding:18px}
+h2{font-family:'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:2px;margin:0 0 12px;font-weight:400;font-size:1.5rem}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.nav h2{margin:0;text-align:center;flex:1}
+.nav button{font-family:'Anton',Impact,sans-serif;font-size:1.3rem;background:var(--accent);color:var(--on-accent);border:0;width:44px;height:44px;cursor:pointer;border-radius:6px}
+.nav button:hover{filter:brightness(1.15)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{font-family:'Anton',Impact,sans-serif;text-align:center;font-size:.85rem;letter-spacing:1px;color:var(--teal)}
+.day{aspect-ratio:1;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:1rem;cursor:pointer;position:relative;padding:0}
+.day:hover{background:rgba(124,77,230,.18)}
+.day.empty{border:0;cursor:default;pointer-events:none}
+.day.today{outline:2px dashed var(--teal);outline-offset:-5px}
+.day.has{background:var(--accent);color:var(--on-accent);font-weight:700}
+.day.has::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--gold)}
+.day.sel{background:var(--gold);color:#1c1230;font-weight:700}
+.legend{font-size:.8rem;margin-top:10px;opacity:.8}
+.det .date{font-family:'Anton',Impact,sans-serif;color:var(--accent);font-size:1.1rem;letter-spacing:1px;text-transform:uppercase}
+.ev{border-top:2px dashed var(--ink);padding-top:12px;margin-top:12px}
+.ev:first-of-type{border:0;padding:0;margin:0}
+.ev h3{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:1.6rem;letter-spacing:1px;text-transform:uppercase;margin:4px 0 8px;line-height:1.2}
+.ev dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px}
+.ev dt{font-family:'Anton',Impact,sans-serif;letter-spacing:1px;color:var(--teal);text-transform:uppercase}
+.ev dd{margin:0}
+.badge{display:inline-block;background:var(--accent);color:var(--on-accent);font-family:'Anton',Impact,sans-serif;letter-spacing:2px;padding:2px 10px;font-size:.85rem}
+.none{opacity:.75}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:transparent;border:2px solid var(--ink);padding:8px;cursor:pointer;width:100%}
+.item:hover{background:rgba(124,77,230,.18)}
+.item .d{font-family:'Anton',Impact,sans-serif;background:var(--accent);color:var(--on-accent);min-width:58px;text-align:center;padding:6px 4px;line-height:1.1}
+.item .d b{display:block;font-size:1.6rem;font-weight:400}
+.btns button,.adm button{font-family:'Anton',Impact,sans-serif;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:var(--on-accent);border:0;padding:10px 16px;cursor:pointer;font-size:1rem}
+.btns button:hover,.adm button:hover{filter:brightness(1.15)}
+.admin{grid-column:1/-1}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:grid;gap:4px;font-family:'Anton',Impact,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--teal)}
+.form .w{grid-column:1/-1}
+.form input,.form textarea{font:1rem 'Special Elite','Courier New',monospace;color:var(--ink);background:var(--bg);border:2px solid var(--ink);padding:8px;width:100%}
+.btns,.adm{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.link{background:none;border:0;color:var(--teal);font:inherit;letter-spacing:2px;text-transform:uppercase;cursor:pointer;margin-top:10px;text-decoration:underline}
+footer{text-align:center;padding:20px;border-top:3px solid var(--accent);font-family:'Anton',Impact,sans-serif;letter-spacing:3px;text-transform:uppercase;font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="logo">ContraOTempo</h1>
+  <div class="tag">Rock · Agenda de Shows</div>
+</header>
+<main>
+  <section class="card" aria-label="Calendário">
+    <div class="nav">
+      <button id="prev" aria-label="Mês anterior">◀</button>
+      <h2 id="monthTitle"></h2>
+      <button id="next" aria-label="Próximo mês">▶</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">Dias em roxo têm show · toque no dia para ver os detalhes</div>
+  </section>
+  <section class="card det" aria-live="polite">
+    <h2>Detalhes do dia</h2>
+    <div id="detail"></div>
+  </section>
+  <section class="card upnext">
+    <h2>Próximos shows</h2>
+    <div class="list" id="upnext"></div>
+  </section>
+  <section class="card admin" id="admin">
+    <h2 id="formTitle">Novo evento</h2>
+    <div class="form">
+      <label>Data<input type="date" id="f-date"></label>
+      <label>Horário<input id="f-time" placeholder="21h00"></label>
+      <label class="w">Título<input id="f-title"></label>
+      <label>Tipo<input id="f-type" placeholder="Show"></label>
+      <label>Cidade<input id="f-city"></label>
+      <label class="w">Local<input id="f-place"></label>
+      <label class="w">Ingresso<input id="f-price" placeholder="R$ 30"></label>
+      <label class="w">Descrição<textarea id="f-desc" rows="3"></textarea></label>
+    </div>
+    <div class="btns"><button id="saveBtn">Salvar evento</button><button id="cancel" hidden>Cancelar edição</button></div>
+    <p id="msg" class="none"></p>
+  </section>
+</main>
+<footer>© ContraOTempo · Toque alto, viva mais</footer>
+<script src="config.js"></script>
+<script>
+let EVENTS=[]; // lista de eventos: vem do arquivo eventos.json
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const DIAS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const DSEM=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const pad=n=>String(n).padStart(2,"0");
+const key=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=new Date();
+const todayKey=key(today.getFullYear(),today.getMonth(),today.getDate());
+let y=today.getFullYear(),m=today.getMonth(),sel=todayKey;
+const byDate=k=>EVENTS.filter(e=>e.date===k).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+const parse=k=>{const [a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c)};
+const longDate=k=>{const d=parse(k);return `${DSEM[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`};
+
+function renderCal(){
+  document.getElementById("monthTitle").textContent=`${MESES[m]} ${y}`;
+  const g=document.getElementById("grid");
+  g.innerHTML=DIAS.map(d=>`<div class="dow">${d}</div>`).join("");
+  const first=new Date(y,m,1).getDay(),total=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++)g.insertAdjacentHTML("beforeend",'<div class="day empty"></div>');
+  for(let d=1;d<=total;d++){
+    const k=key(y,m,d),has=byDate(k).length>0;
+    const cls=["day",has?"has":"",k===todayKey?"today":"",k===sel?"sel":""].join(" ");
+    g.insertAdjacentHTML("beforeend",`<button class="${cls}" data-k="${k}" aria-label="${d} de ${MESES[m]}${has?', tem show':''}">${d}</button>`);
+  }
+}
+function renderDetail(){
+  const evs=byDate(sel);
+  let h=`<div class="date">${longDate(sel)}</div>`;
+  h+=evs.length?evs.map(e=>`<article class="ev"><span class="badge">${esc(e.type)}</span><h3>${esc(e.title)}</h3>
+    <dl><dt>Hora</dt><dd>${esc(e.time)}</dd><dt>Local</dt><dd>${esc(e.place)}</dd><dt>Cidade</dt><dd>${esc(e.city)}</dd><dt>Ingresso</dt><dd>${esc(e.price)}</dd></dl>
+    <p>${esc(e.desc)}</p>${adminBtns(e)}</article>`).join(""):`<p class="none">Nenhum show marcado para este dia. Escolha um dia em roxo no calendário.</p>`;
+  document.getElementById("detail").innerHTML=h;
+}
+function renderUp(){
+  const up=EVENTS.filter(e=>e.date>=todayKey).sort((a,b)=>a.date.localeCompare(b.date)||String(a.time).localeCompare(String(b.time)));
+  document.getElementById("upnext").innerHTML=up.length?up.map(e=>{const d=parse(e.date);
+    return `<button class="item" data-k="${esc(e.date)}"><span class="d"><b>${d.getDate()}</b>${MESES[d.getMonth()].slice(0,3).toUpperCase()}</span><span><strong>${esc(e.title)}</strong><br>${esc(e.time)} · ${esc(e.place)}, ${esc(e.city)}</span></button>`}).join(""):`<p class="none">Sem shows futuros por enquanto. Fique ligado!</p>`;
+}
+function pick(k){const d=parse(k);sel=k;y=d.getFullYear();m=d.getMonth();renderAll()}
+function renderAll(){renderCal();renderDetail();renderUp()}
+document.getElementById("grid").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)pick(b.dataset.k)});
+document.getElementById("upnext").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){pick(b.dataset.k);document.querySelector(".det").scrollIntoView({behavior:"smooth"})}});
+document.getElementById("prev").onclick=()=>{m--;if(m<0){m=11;y--}renderCal()};
+document.getElementById("next").onclick=()=>{m++;if(m>11){m=0;y++}renderCal()};
+/* ===== Cadastro de eventos: banco de dados gratuito (Firebase Firestore), sem senha ===== */
+const CFG=window.COT_CONFIG||{};
+const DBOK=!!(CFG.projectId&&CFG.apiKey); // só liga o cadastro se o config.js estiver preenchido
+const FB=`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/eventos`;
+const KEY="key="+encodeURIComponent(CFG.apiKey||"");
+const FIELDS=["date","title","type","time","place","city","price","desc"];
+const $=id=>document.getElementById(id),F=id=>$("f-"+id);
+const say=t=>{$("msg").textContent=t};
+let editing=null;
+const toFields=e=>({fields:Object.fromEntries(FIELDS.map(k=>[k,{stringValue:String(e[k]??"")}]))}); // formato que o Firestore pede
+const fromDoc=d=>{const o={id:d.name.split("/").pop()};FIELDS.forEach(k=>o[k]=d.fields?.[k]?.stringValue??"");return o};
+async function fbList(){
+  let out=[],tok="";
+  do{const r=await fetch(`${FB}?${KEY}&pageSize=300${tok?"&pageToken="+encodeURIComponent(tok):""}`);
+    if(!r.ok)throw{st:r.status};const j=await r.json();
+    (j.documents||[]).forEach(d=>out.push(fromDoc(d)));tok=j.nextPageToken||""}while(tok);
+  return out;
+}
+async function fbCall(method,id,body){
+  const r=await fetch(`${FB}${id?"/"+id:""}?${KEY}`,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw{st:r.status};return r.json();
+}
+const errText=err=>err&&err.st===403?"O banco recusou. Confira as regras do Firestore (passo 3 do README).":err&&(err.st===400||err.st===404)?"Projeto ou chave inválidos. Confira o config.js.":"Não foi possível salvar. Confira a internet e tente de novo.";
+const adminBtns=e=>DBOK?`<div class="adm"><button data-edit="${EVENTS.indexOf(e)}">✏️ Editar</button><button data-del="${EVENTS.indexOf(e)}">🗑️ Excluir</button></div>`:"";
+function fillForm(e){FIELDS.forEach(k=>F(k).value=e?(e[k]||""):(k==="date"?sel:k==="type"?"Show":""));$("formTitle").textContent=e?"Editar evento":"Novo evento";$("cancel").hidden=!e;say("")}
+async function run(fn,okmsg){
+  if(!DBOK){say("O cadastro ainda não foi ligado: falta preencher o arquivo config.js (veja o README).");return}
+  say("Salvando…");
+  try{await fn();EVENTS=await fbList();editing=null;fillForm(null);renderAll();say(okmsg)}catch(err){say(errText(err))}
+}
+$("saveBtn").onclick=()=>{
+  const e={};FIELDS.forEach(k=>e[k]=F(k).value.trim());
+  if(!e.date||!e.title){say("Preencha pelo menos a data e o título.");return}
+  if(editing)run(()=>fbCall("PATCH",editing.id,toFields(e)),"Evento atualizado!");
+  else run(()=>fbCall("POST","",toFields(e)),"Evento salvo!");
+};
+$("cancel").onclick=()=>{editing=null;fillForm(null)};
+$("detail").addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.edit!==undefined){editing=EVENTS[+b.dataset.edit];fillForm(editing);$("admin").scrollIntoView({behavior:"smooth"})}
+  else if(b.dataset.del!==undefined){
+    if(!b.dataset.sure){b.dataset.sure="1";b.textContent="⚠️ Clique de novo para confirmar";return}
+    const old=EVENTS[+b.dataset.del];
+    run(()=>fbCall("DELETE",old.id),"Evento excluído.");
+  }
+});
+async function init(){
+  fillForm(null);
+  try{
+    if(DBOK)EVENTS=await fbList(); // lê os eventos do banco de dados
+    else{const r=await fetch("eventos.json?v="+Date.now());if(!r.ok)throw new Error("sem eventos.json");EVENTS=await r.json()} // plano B: só leitura
+    renderAll();
+    if(!DBOK)say("Cadastro desligado: preencha o config.js para poder adicionar eventos (veja o README).");
+  }catch(err){
+    renderCal();
+    $("detail").innerHTML='<p class="none">Não foi possível carregar os eventos. Confira o config.js e as regras do banco (veja o README) e abra o site pelo endereço do GitHub Pages.</p>';
+    $("upnext").innerHTML="";
+  }
+}
+init();
+</script>
+</body>
+</html>
